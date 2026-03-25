@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Restaurant Tiourarane</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        midnight: '#0B0F19', // Deep Midnight Navy
+                        gold: '#FBBF24',     // Premium Gold
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        arabic: ['"Cairo"', 'sans-serif'],
+                        sans: ['system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Theme */
+        body {
+            background-color: #0B0F19; /* Deep Midnight Navy */
+            color: #FFFFFF; /* Pure White */
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+        }
+
+        /* Dotted Leader for Menu Items */
+        .leader-dots {
+            flex-grow: 1;
+            border-bottom: 2px dotted rgba(245, 158, 11, 0.4);
+            margin: 0 10px;
+            position: relative;
+            top: -6px;
+        }
+
+        /* Custom Scrollbar for Modal */
+        .modal-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-scroll::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        .modal-scroll::-webkit-scrollbar-thumb {
+            background: #F59E0B;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased relative">
+
+    <script>
+        const menuData = [
+            {
+                id: 1,
+                categoryFr: "Petit déjeuner",
+                categoryAr: "الفطور",
+                icon: "fa-mug-saucer",
+                items: [
+                    { nameFr: "Petit déjeuner chamali", nameAr: "فطور شمالي", price: "25dh" },
+                    { nameFr: "Petit déjeuner spécial", nameAr: "فطور سبيسيال", price: "30dh" },
+                    { nameFr: "Petit déjeuner khlie", nameAr: "فطور خليع", price: "35dh" },
+                    { nameFr: "Petit déjeuner Beldi", nameAr: "فطور بلدي", price: "25dh" },
+                    { nameFr: "Thé", nameAr: "اتاي", price: "10dh" },
+                    { nameFr: "Café", nameAr: "قهوة", price: "12dh" },
+                    { nameFr: "thé american", nameAr: "ميركان", price: "10dh" },
+                    { nameFr: "Thé Noir", nameAr: "أتاي نيكرو", price: "10dh" }
+                ]
+            },
+            {
+                id: 2,
+                categoryFr: "Boissons",
+                categoryAr: "المشروبات",
+                icon: "fa-bottle-water",
+                items: [
+                    { nameFr: "aux minerales", nameAr: "ماء", price: "10dh/5dh" },
+                    { nameFr: "Oulmes", nameAr: "ولماس", price: "10dh" },
+                    { nameFr: "Bio", nameAr: "بيو", price: "10dh" },
+                    { nameFr: "red bull", nameAr: "ريدبول", price: "25dh" },
+                    { nameFr: "Energy drink", nameAr: "اينيرجي", price: "15dh" },
+                    { nameFr: "power drink", nameAr: "بوير", price: "15dh" },
+                    { nameFr: "soda", nameAr: "صودا", price: "10dh" },
+                    { nameFr: "Oulmes tropical", nameAr: "ولماس تيربيكال", price: "15dh" },
+                    { nameFr: "coca cola", nameAr: "كوكا", price: "12dh" }
+                ]
+            },
+            {
+                id: 3,
+                categoryFr: "Les jus",
+                categoryAr: "العصائر",
+                icon: "fa-glass-water",
+                items: [
+                    { nameFr: "jus mango", nameAr: "مانكا", price: "25dh" },
+                    { nameFr: "jus za3za3", nameAr: "زعزع", price: "30dh" },
+                    { nameFr: "jus citron", nameAr: "ليمون", price: "20dh" },
+                    { nameFr: "jus banan+pomme", nameAr: "تفاح+بنان", price: "20dh" },
+                    { nameFr: "jus Avocat", nameAr: "لافوكا", price: "25dh" },
+                    { nameFr: "jus fraise", nameAr: "فريسية", price: "25dh" },
+                    { nameFr: "jus panaché", nameAr: "باناشي", price: "25dh" },
+                    { nameFr: "jus d'orange", nameAr: "برتقال", price: "20dh" },
+                    { nameFr: "jus Carotte", nameAr: "جزر", price: "15dh" }
+                ]
+            },
+            {
+                id: 4,
+                categoryFr: "Dessert",
+                categoryAr: "التحلية",
+                icon: "fa-ice-cream",
+                items: [
+                    { nameFr: "Flan", nameAr: "فلان عادي", price: "10dh" },
+                    { nameFr: "Flan Amande", nameAr: "فلان لوز", price: "15dh" },
+                    { nameFr: "Tarte Citron", nameAr: "طرطة ليمون", price: "25dh" },
+                    { nameFr: "natillas", nameAr: "نطياس", price: "10dh" },
+                    { nameFr: "Mhalabia", nameAr: "معلبية", price: "10dh" },
+                    { nameFr: "Cheesecake", nameAr: "تشيزكيك", price: "15dh" }
+                ]
+            },
+            {
+                id: 5,
+                categoryFr: "Salades",
+                categoryAr: "سلطات",
+                icon: "fa-leaf",
+                items: [
+                    { nameFr: "Salade marocaine", nameAr: "شلاطة مغربية", price: "20/30dh" },
+                    { nameFr: "Salade niçoise", nameAr: "شلاطة نسواس", price: "20/30/40dh" },
+                    { nameFr: "Salade Rosa", nameAr: "شلاطة روزا", price: "20/30/40dh" },
+                    { nameFr: "Salade de fruits", nameAr: "شلاطة فواكه", price: "30dh" },
+                    { nameFr: "Soupe simple", nameAr: "صوبا عادية", price: "15/20dh" },
+                    { nameFr: "Soupe spéciale", nameAr: "صوبا سبيسيال", price: "50dh" },
+                    { nameFr: "Soupe Harira", nameAr: "حريرة", price: "10dh" },
+                    { nameFr: "conchas", nameAr: "كونشا", price: "40/70dh" },
+                    { nameFr: "Croquettes de poisson", nameAr: "كروكيطات حوت", price: "05dh" },
+                    { nameFr: "Croquettes de légumes", nameAr: "كروكيطات خضرة", price: "05dh" }
+                ]
+            },
+            {
+                id: 6,
+                categoryFr: "Plats marocains",
+                categoryAr: "أطباق مغربية",
+                icon: "fa-utensils",
+                items: [
+                    { nameFr: "Tripes(Douara)", nameAr: "دوارة", price: "25dh" },
+                    { nameFr: "Haricots blancs", nameAr: "لوبيا", price: "15dh" },
+                    { nameFr: "Lentilles", nameAr: "عدس", price: "15dh" },
+                    { nameFr: "soupe bissara", nameAr: "بيصارة", price: "15dh" }
+                ]
+            },
+            {
+                id: 7,
+                categoryFr: "Tajine",
+                categoryAr: "طاجين",
+                icon: "fa-fire-burner",
+                items: [
+                    { nameFr: "Tajine viande hachée", nameAr: "كفتة", price: "50dh" },
+                    { nameFr: "Tajine poisson", nameAr: "الحوت", price: "50dh" },
+                    { nameFr: "Tajine poulet", nameAr: "دجاج", price: "35dh" },
+                    { nameFr: "Tajine viande aux légumes", nameAr: "لحم خضرة", price: "60dh" },
+                    { nameFr: "Tajine viande aux pruneaux", nameAr: "لحم برقوق", price: "60dh" }
+                ]
+            },
+            {
+                id: 8,
+                categoryFr: "Tacos",
+                categoryAr: "طاكوس",
+                icon: "fa-burger",
+                items: [
+                    { nameFr: "Tacos poulet", nameAr: "دجاج", price: "40dh" },
+                    { nameFr: "Tacos viande hachée", nameAr: "كفتة", price: "45dh" },
+                    { nameFr: "Tacos poisson", nameAr: "حوت", price: "50dh" },
+                    { nameFr: "Tacos Mixte", nameAr: "ميكس", price: "45dh" }
+                ]
+            },
+            {
+                id: 9,
+                categoryFr: "Pizza",
+                categoryAr: "بيتزا",
+                icon: "fa-pizza-slice",
+                items: [
+                    { nameFr: "Pizza fruit de mer", nameAr: "حوت", price: "55dh" },
+                    { nameFr: "Pizza poulet", nameAr: "دجاج", price: "50dh" },
+                    { nameFr: "Pizza Margherita", nameAr: "مركريطا", price: "35dh" },
+                    { nameFr: "Pizza thon", nameAr: "تون", price: "40dh" },
+                    { nameFr: "Pizza viande hachée", nameAr: "كفتة", price: "50dh" },
+                    { nameFr: "Pizza 4season", nameAr: "4 فصول", price: "60dh" }
+                ]
+            },
+            {
+                id: 10,
+                categoryFr: "Friture de poisson",
+                categoryAr: "أطباق سمك",
+                icon: "fa-fish",
+                items: [
+                    { nameFr: "friture de poisson", nameAr: "فريتورا", price: "50/90/140dh" },
+                    { nameFr: "Frit", nameAr: "فريت", price: "10dh" }
+                ]
+            }
+        ];
+    </script>
+
+    <header class="relative w-full h-screen flex flex-col justify-center items-center text-center overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center z-0" style="background-image: url('https://i.postimg.cc/JnPwsR29/In-Shot-20260323-220354794.jpg');"></div>
+        <div class="absolute inset-0 bg-midnight/80 z-10"></div> <div class="relative z-20 flex flex-col items-center px-4">
+            <h2 class="text-amber-500 tracking-widest uppercase text-sm md:text-md mb-2 font-semibold">Bienvenue / مرحبا بك</h2>
+            <h1 class="text-5xl md:text-7xl font-serif text-white mb-4 drop-shadow-lg">Café Restaurant<br><span class="text-gold italic">Tiourarane</span></h1>
+            
+            <div class="w-24 h-1 bg-amber-500 mb-10 rounded-full opacity-70"></div>
+
+            <a href="#menu-section" class="px-8 py-3 bg-gradient-to-r from-amber-600 to-yellow-400 text-white rounded-full font-medium flex items-center gap-3 shadow-[0_0_15px_rgba(251,191,36,0.3)] hover:shadow-[0_0_25px_rgba(251,191,36,0.6)] transition-all transform hover:scale-105">
+                <span class="text-sm md:text-base font-arabic">Voir le Menu / عرض القائمة</span>
+                <i class="fas fa-chevron-down animate-bounce mt-1"></i>
+            </a>
+        </div>
+    </header>
+
+    <main id="menu-section" class="py-24 px-4 md:px-8 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-serif text-gold mb-2">Notre Menu</h2>
+            <h3 class="text-xl md:text-2xl font-arabic text-white opacity-80">قائمة الطعام</h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="menu-grid">
+            </div>
+    </main>
+
+    <div id="menu-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        
+        <div class="relative z-10 bg-midnight border border-amber-500/30 rounded-2xl w-full max-w-3xl max-h-[85vh] mx-4 shadow-2xl flex flex-col transform scale-95 transition-transform duration-300" id="modal-container">
+            
+            <div class="flex justify-between items-center p-6 border-b border-amber-500/20">
+                <div>
+                    <h3 class="text-2xl font-serif text-gold" id="modal-title-fr">Category</h3>
+                    <p class="text-lg font-arabic text-gray-300" id="modal-title-ar">الفئة</p>
+                </div>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto modal-scroll flex-grow" id="modal-items-container">
+                </div>
+            
+            <div class="py-4 flex justify-center border-t border-amber-500/20">
+                <i class="fas fa-gem text-amber-500/40 text-xs"></i>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-[#05080f] border-t border-amber-500/10 py-12 mt-10">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+            
+            <div class="flex flex-col items-center md:items-start">
+                <i class="fas fa-location-dot text-gold text-2xl mb-3"></i>
+                <h4 class="font-serif text-lg mb-1">Localisation</h4>
+                <p class="text-gray-400">El Jebha, Morocco</p>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <i class="fas fa-phone text-gold text-2xl mb-3"></i>
+                <h4 class="font-serif text-lg mb-1">Contact</h4>
+                <p class="text-gray-400">+212 673291937</p>
+            </div>
+
+            <div class="flex flex-col items-center md:items-end">
+                <i class="fas fa-clock text-gold text-2xl mb-3"></i>
+                <h4 class="font-serif text-lg mb-1">Horaires</h4>
+                <p class="text-gray-400">06:00 - 00:00</p>
+            </div>
+        </div>
+        <div class="text-center mt-12 text-sm text-gray-600">
+            &copy; 2026 Café Restaurant Tiourarane.
+        </div>
+    </footer>
+
+    <a href="https://wa.me/212673291937" target="_blank" class="fixed bottom-6 right-6 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center text-3xl shadow-lg hover:scale-110 transition-transform z-40">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        // DOM Elements
+        const gridContainer = document.getElementById('menu-grid');
+        const modal = document.getElementById('menu-modal');
+        const modalContainer = document.getElementById('modal-container');
+        const modalTitleFr = document.getElementById('modal-title-fr');
+        const modalTitleAr = document.getElementById('modal-title-ar');
+        const modalItemsContainer = document.getElementById('modal-items-container');
+
+        // Render Menu Cards
+        function renderMenuCards() {
+            menuData.forEach((category) => {
+                const card = document.createElement('div');
+                // Glassmorphism classes + border
+                card.className = "glass-card border border-amber-500/20 rounded-xl p-6 cursor-pointer flex flex-col items-center text-center group";
+                card.onclick = () => openModal(category.id);
+                
+                card.innerHTML = `
+                    <div class="w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center mb-4 group-hover:bg-amber-500/20 transition-colors border border-amber-500/30">
+                        <i class="fas ${category.icon} text-2xl text-gold"></i>
+                    </div>
+                    <h3 class="text-xl font-serif text-white mb-1 group-hover:text-gold transition-colors">${category.categoryFr}</h3>
+                    <h4 class="text-lg font-arabic text-gray-400">${category.categoryAr}</h4>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // Open Modal and Populate Print-Style Items
+        function openModal(categoryId) {
+            const category = menuData.find(c => c.id === categoryId);
+            if (!category) return;
+
+            // Set Headers
+            modalTitleFr.textContent = category.categoryFr;
+            modalTitleAr.textContent = category.categoryAr;
+
+            // Clear previous items
+            modalItemsContainer.innerHTML = '';
+
+            // Populate Items with Dotted Leaders
+            category.items.forEach(item => {
+                const itemRow = document.createElement('div');
+                itemRow.className = "flex items-end w-full mb-4 group";
+                
+                itemRow.innerHTML = `
+                    <span class="text-left text-sm md:text-base font-medium text-white group-hover:text-amber-100 transition-colors whitespace-nowrap">${item.nameFr}</span>
+                    <div class="leader-dots"></div>
+                    <span class="text-gold font-bold whitespace-nowrap px-2">${item.price}</span>
+                    <div class="leader-dots"></div>
+                    <span class="text-right text-sm md:text-base font-arabic font-medium text-white group-hover:text-amber-100 transition-colors whitespace-nowrap">${item.nameAr}</span>
+                `;
+                
+                modalItemsContainer.appendChild(itemRow);
+            });
+
+            // Show Modal
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                modalContainer.classList.remove('scale-95');
+                modalContainer.classList.add('scale-100');
+            }, 10);
+            
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Modal
+        function closeModal() {
+            modalContainer.classList.remove('scale-100');
+            modalContainer.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+            }, 150); // wait for scale transition
+            
+            // Restore body scroll
+            document.body.style.overflow = 'auto';
+        }
+
+        // Escape key to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', renderMenuCards);
+    </script>
+</body>
+          </html>
+
